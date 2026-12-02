@@ -1,0 +1,60 @@
+name: Release
+
+# Push a tag like v1.2.0.0 (annotated; its message becomes the changelog).
+# Builds the plugin, attaches the zip to a GitHub release and adds the version to manifest.json on main.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Version from tag
+        id: v
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > changelog.txt
+          grep -q "version: \"$VERSION\"" build.yaml || { echo "build.yaml version does not match tag $VERSION"; exit 1; }
+
+      - name: Test
+        run: dotnet test --configuration Release
+
+      - name: Build
+        run: |
+          dotnet publish Jellyfin.Plugin.Julekalender/Jellyfin.Plugin.Julekalender.csproj \
+            --configuration Release --output out \
+            -p:Version=${{ steps.v.outputs.version }} \
+            -p:AssemblyVersion=${{ steps.v.outputs.version }} \
+            -p:FileVersion=${{ steps.v.outputs.version }}
+          ZIP="julekalender_${{ steps.v.outputs.version }}.zip"
+          (cd out && zip -j "../$ZIP" Jellyfin.Plugin.Julekalender.dll)
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --notes-file changelog.txt
+
+      - name: Update manifest.json on main
+        run: |
+          pip install pyyaml >/dev/null
+          git fetch origin main && git checkout main
+          python3 scripts/update_manifest.py "${{ steps.v.outputs.version }}" "$ZIP" \
+            "https://github.com/${{ github.repository }}/releases/download/${GITHUB_REF_NAME}/${ZIP}" changelog.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "manifest: ${{ steps.v.outputs.version }}"
+          git push origin main
