@@ -1,7 +1,7 @@
 ---
 name: "Julekalender"
 guid: "4c1a7d3e-9b62-4f0e-8d15-2a6e5c0b9f71"
-version: "1.1.0.0"
+version: "1.1.1.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
 owner: "Nalsev"

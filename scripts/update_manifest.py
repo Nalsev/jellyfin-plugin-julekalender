@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Add a released version to manifest.json (newest first). Usage: update_manifest.py VERSION ZIP URL CHANGELOG_FILE"""
-import datetime, hashlib, json, sys, yaml  # noqa: E401
+import datetime, hashlib, json, re, sys  # noqa: E401
 
 version, zip_path, url, changelog_file = sys.argv[1:5]
 with open("build.yaml", encoding="utf-8") as f:
-    build = yaml.safe_load(f)
+    target_abi = re.search(r'^targetAbi:\s*"?([^"\n]+)"?', f.read(), re.M).group(1).strip()
 with open(zip_path, "rb") as f:
     checksum = hashlib.md5(f.read()).hexdigest()
 with open(changelog_file, encoding="utf-8") as f:
@@ -15,7 +15,7 @@ with open("manifest.json", encoding="utf-8") as f:
 entry = {
     "version": version,
     "changelog": changelog,
-    "targetAbi": build["targetAbi"],
+    "targetAbi": target_abi,
     "sourceUrl": url,
     "checksum": checksum,
     "timestamp": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

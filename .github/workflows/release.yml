@@ -49,7 +49,6 @@ jobs:
 
       - name: Update manifest.json on main
         run: |
-          pip install pyyaml >/dev/null
           git fetch origin main && git checkout main
           python3 scripts/update_manifest.py "${{ steps.v.outputs.version }}" "$ZIP" \
             "https://github.com/${{ github.repository }}/releases/download/${GITHUB_REF_NAME}/${ZIP}" changelog.txt
