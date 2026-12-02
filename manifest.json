@@ -10,7 +10,7 @@
     "versions": [
       {
         "version": "1.1.1.0",
-        "changelog": "Release 1.1.1.0; manifest script needs no pyyaml\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+        "changelog": "Test of the automated release pipeline. No functional changes.",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://github.com/Nalsev/jellyfin-plugin-julekalender/releases/download/v1.1.1.0/julekalender_1.1.1.0.zip",
         "checksum": "4b322eced3fffb95d56ac5172753e7b0",
