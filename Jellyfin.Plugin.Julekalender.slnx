@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Jellyfin.Plugin.Julekalender.Tests/Jellyfin.Plugin.Julekalender.Tests.csproj" />
+  <Project Path="Jellyfin.Plugin.Julekalender/Jellyfin.Plugin.Julekalender.csproj" />
+</Solution>

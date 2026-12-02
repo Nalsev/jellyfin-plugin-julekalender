@@ -1,0 +1,18 @@
+---
+name: "Julekalender"
+guid: "4c1a7d3e-9b62-4f0e-8d15-2a6e5c0b9f71"
+version: "1.1.0.0"
+targetAbi: "12.4.0.0"
+framework: "net10.0"
+owner: "Nalsev"
+overview: "One Christmas calendar episode a day, 1-24 December"
+description: >
+  Hides the episodes of Christmas calendar series (julekalender, julkalender,
+  Adventskalender) until their day in December comes. Episode N opens on
+  N December in the configured time zone; from the 24th everything is open.
+  Locking uses Jellyfin's own blocked tags, so it works in every client.
+category: "General"
+artifacts:
+  - "Jellyfin.Plugin.Julekalender.dll"
+changelog: >
+  See https://github.com/Nalsev/jellyfin-plugin-julekalender/releases

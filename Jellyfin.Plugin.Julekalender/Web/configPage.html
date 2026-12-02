@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Julekalender</title>
+</head>
+<body>
+<div id="julekalenderConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+    <div data-role="content">
+        <div class="content-primary">
+            <form id="julekalenderConfigForm">
+                <div class="verticalSection">
+                    <h2 class="sectionTitle">Julekalender</h2>
+                    <p>Every day in December the episode with the same number as the date opens. Episodes that are not due yet are hidden from the chosen users. From the last day, and for the rest of the year, everything is open unless you choose otherwise below.</p>
+                    <p id="jkStatus" class="fieldDescription"></p>
+                </div>
+
+                <div class="verticalSection">
+                    <h3>Libraries with Christmas calendars</h3>
+                    <div class="fieldDescription">None selected: every library whose name contains "jul", "advent", "christmas", "xmas" or "weihnacht".</div>
+                    <div id="jkLibraries"></div>
+                </div>
+
+                <div class="verticalSection">
+                    <h3>Users the lock applies to</h3>
+                    <div class="fieldDescription">None selected: every user, administrators included.</div>
+                    <div id="jkUsers"></div>
+                </div>
+
+                <div class="verticalSection">
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="jkLastDay" min="1" max="31" label="Last calendar day (everything opens on this day)" />
+                    </div>
+                    <label class="checkboxContainer">
+                        <input is="emby-checkbox" type="checkbox" id="jkLockOutside" />
+                        <span>Keep every episode locked from January to November</span>
+                    </label>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="text" id="jkTz" label="Time zone (IANA, e.g. Europe/Copenhagen)" />
+                        <div class="fieldDescription">Empty: the server's local time. Set this if the server runs in UTC.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="text" id="jkTag" label="Tag put on locked episodes" />
+                    </div>
+                </div>
+
+                <div>
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Save and update now</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            var pluginId = '4c1a7d3e-9b62-4f0e-8d15-2a6e5c0b9f71';
+            var taskKey = 'JulekalenderUnlock';
+            var page = document.querySelector('#julekalenderConfigPage');
+
+            function box(container, id, label, isChecked) {
+                var l = document.createElement('label');
+                l.className = 'checkboxContainer';
+                var input = document.createElement('input');
+                input.setAttribute('is', 'emby-checkbox');
+                input.type = 'checkbox';
+                input.setAttribute('data-id', id);
+                input.checked = isChecked;
+                var span = document.createElement('span');
+                span.textContent = label;
+                l.appendChild(input);
+                l.appendChild(span);
+                container.appendChild(l);
+            }
+
+            function checkedIds(container) {
+                return Array.prototype.map.call(container.querySelectorAll('input:checked'), function (i) { return i.getAttribute('data-id'); });
+            }
+
+            function findTask() {
+                return ApiClient.getScheduledTasks().then(function (tasks) {
+                    return tasks.filter(function (x) { return x.Key === taskKey; })[0];
+                });
+            }
+
+            function showStatus() {
+                findTask().then(function (t) {
+                    var r = t && t.LastExecutionResult;
+                    page.querySelector('#jkStatus').textContent = r
+                        ? 'Last update: ' + new Date(r.EndTimeUtc).toLocaleString() + ' (' + r.Status + ')'
+                        : '';
+                });
+            }
+
+            page.addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                Promise.all([
+                    ApiClient.getPluginConfiguration(pluginId),
+                    ApiClient.getVirtualFolders(),
+                    ApiClient.getUsers()
+                ]).then(function (res) {
+                    var cfg = res[0], folders = res[1], users = res[2];
+                    var libs = page.querySelector('#jkLibraries'); libs.innerHTML = '';
+                    folders.forEach(function (f) { box(libs, f.ItemId, f.Name, (cfg.LibraryIds || []).indexOf(f.ItemId) >= 0); });
+                    var us = page.querySelector('#jkUsers'); us.innerHTML = '';
+                    users.forEach(function (u) { box(us, u.Id, u.Name, (cfg.UserIds || []).indexOf(u.Id) >= 0); });
+                    page.querySelector('#jkLastDay').value = cfg.LastDay || 24;
+                    page.querySelector('#jkLockOutside').checked = !!cfg.LockOutsideDecember;
+                    page.querySelector('#jkTz').value = cfg.TimeZone || '';
+                    page.querySelector('#jkTag').value = cfg.LockTag || 'julekalender-locked';
+                    showStatus();
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+
+            page.querySelector('#julekalenderConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (cfg) {
+                    cfg.LibraryIds = checkedIds(page.querySelector('#jkLibraries'));
+                    cfg.UserIds = checkedIds(page.querySelector('#jkUsers'));
+                    cfg.LastDay = parseInt(page.querySelector('#jkLastDay').value, 10) || 24;
+                    cfg.LockOutsideDecember = page.querySelector('#jkLockOutside').checked;
+                    cfg.TimeZone = page.querySelector('#jkTz').value.trim();
+                    cfg.LockTag = page.querySelector('#jkTag').value.trim() || 'julekalender-locked';
+                    return ApiClient.updatePluginConfiguration(pluginId, cfg);
+                }).then(function (r) {
+                    Dashboard.processPluginConfigurationUpdateResult(r);
+                    return findTask();
+                }).then(function (t) {
+                    if (t) {
+                        return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('ScheduledTasks/Running/' + t.Id) });
+                    }
+                }).then(function () {
+                    page.querySelector('#jkStatus').textContent = 'Update started.';
+                });
+                return false;
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

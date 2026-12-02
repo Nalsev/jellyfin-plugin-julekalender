@@ -1,0 +1,7 @@
+bin/
+obj/
+out/
+ref/
+*.zip
+changelog.txt
+deploy.sh
