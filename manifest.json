@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Nalsev/jellyfin-plugin-julekalender/main/logo.png",
     "versions": [
       {
+        "version": "1.1.1.0",
+        "changelog": "Release 1.1.1.0; manifest script needs no pyyaml\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/Nalsev/jellyfin-plugin-julekalender/releases/download/v1.1.1.0/julekalender_1.1.1.0.zip",
+        "checksum": "4b322eced3fffb95d56ac5172753e7b0",
+        "timestamp": "2026-12-02T17:58:40Z"
+      },
+      {
         "version": "1.1.0.0",
         "changelog": "First public release.\n- One episode opens per day, 1-24 December, in the configured time zone\n- Locked episodes are hidden through blocked tags, in every client\n- Choose libraries and users; optional lock from January to November",
         "targetAbi": "12.4.0.0",
