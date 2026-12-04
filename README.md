@@ -2,6 +2,10 @@
 
 <img src="logo.png" width="400" alt="Advent calendar doors, 1 and 2 open">
 
+> **Built with AI.** This plugin was written primarily by an AI coding assistant (Claude Code),
+> directed, tested and maintained by me. It runs on my own Jellyfin server every December.
+> Commits co-authored by the assistant carry a `Co-Authored-By: Claude` trailer.
+
 A Jellyfin plugin for Christmas calendar series (*julekalender*, *julkalender*, *Adventskalender*):
 **one episode opens each day from 1 to 24 December**, and the episodes that are not due yet are hidden.
 
@@ -61,7 +65,7 @@ The release workflow builds the zip, creates the GitHub release and adds the ver
 
 ---
 
-**Dansk:** Plugin'et åbner ét afsnit julekalender om dagen fra 1. til 24. december og skjuler de
+**Dansk:** Plugin'et er primært skrevet med en AI-kodeassistent (Claude Code). Det åbner ét afsnit julekalender om dagen fra 1. til 24. december og skjuler de
 afsnit, der ikke er nået endnu, for de valgte brugere. Tilføj repository-URL'en ovenfor i Jellyfin,
 installér *Julekalender* fra kataloget, og sæt tidszonen til `Europe/Copenhagen`.
 
